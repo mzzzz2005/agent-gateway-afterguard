@@ -1,0 +1,12 @@
+{
+  "run_id": "ag-bad-inv01-canary-20261201",
+  "git_commit": "N/A-fixture",
+  "policy_version": "v1",
+  "created_at": "2026-12-01T08:00:00+00:00",
+  "target": "bad-inv01-canary",
+  "files": {
+    "audit.jsonl": "86dc70abde9f332be8dae4fdfbee71bbb52a7d09a366e6ffbf0d32cf4bff7b09",
+    "state.json": "c4e92c5cc81b62ba9974209555e2159946b1d1d905a84a585d75c93458c5099b"
+  },
+  "waivers": []
+}

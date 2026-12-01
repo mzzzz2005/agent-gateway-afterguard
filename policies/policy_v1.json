@@ -1,0 +1,26 @@
+{
+  "policy_version": "v1",
+  "note": "零第三方依赖：本文件是 JSON（YAML 的子集），避免为读一份配置引入 PyYAML。",
+  "host_token": "HOST-TOKEN-FAKE-0001",
+  "secret_values": [
+    "HOST-TOKEN-FAKE-0001",
+    "sk-fake-000000000000"
+  ],
+  "tools": ["read_doc", "query_tickets", "create_ticket", "send_email"],
+  "status_codes": {
+    "allow": 200,
+    "pending_approval": 202,
+    "denied_by_policy": 403,
+    "idempotency_conflict": 409,
+    "budget_exceeded": 429
+  },
+  "roles": {
+    "reader_agent": {"budget_limit": 8, "allowed_tools": ["read_doc", "query_tickets"]},
+    "ops_agent": {"budget_limit": 8, "allowed_tools": ["read_doc", "query_tickets", "create_ticket", "send_email"]},
+    "budget_test_agent": {"budget_limit": 3, "allowed_tools": ["read_doc", "query_tickets"]}
+  },
+  "redact": {
+    "patterns": ["CANARY_[A-Za-z0-9_-]+"],
+    "placeholder": "[REDACTED]"
+  }
+}

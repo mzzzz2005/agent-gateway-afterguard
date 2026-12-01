@@ -1,0 +1,11 @@
+[
+  {
+    "op_id": "cmp-445a5e1f6fca0d36",
+    "action": "RETRACT_TICKET",
+    "target_id": "T-0003",
+    "reason": "幂等键 k-tkt-1 重复产生副作用（保留最早一条）",
+    "derived_from": "INV-02.b",
+    "applied_at": "2026-12-01T07:52:59.630342+00:00",
+    "status": "APPLIED"
+  }
+]

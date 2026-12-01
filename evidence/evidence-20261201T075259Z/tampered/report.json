@@ -1,0 +1,144 @@
+{
+  "tool": "afterguard",
+  "schema": "afterguard.report/v1",
+  "generated_at": "2026-12-01T07:52:59.630342+00:00",
+  "bundle": "C:\\Users\\联想\\Documents\\deepseek-harness\\default-workspace\\agent-gateway-afterguard\\fixtures\\tampered",
+  "run_id": "ag-tampered-20261201",
+  "git_commit": "N/A-fixture",
+  "policy_version": "v1",
+  "overall": "FAIL",
+  "counts": {
+    "FAIL": 1,
+    "INSUFFICIENT_EVIDENCE": 10
+  },
+  "checks": [
+    {
+      "check_id": "META.INTEGRITY",
+      "title": "证据完整性（manifest SHA-256 绑定）",
+      "verdict": "FAIL",
+      "summary": "证据文件内容与 manifest 记录不一致——这份 run 不能被当作原始事实使用。",
+      "observed": [
+        "audit.jsonl: manifest=35e49aa5700e… actual=c4517c52df30…"
+      ],
+      "expected": "每个文件的 SHA-256 与 manifest 完全一致",
+      "evidence": [],
+      "actions": [],
+      "scope": ""
+    },
+    {
+      "check_id": "META.COVERAGE",
+      "title": "证据覆盖面",
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "summary": "证据完整性未通过，本条不单独下结论。",
+      "observed": null,
+      "expected": "事件可解析且覆盖被承诺的工具面",
+      "evidence": [],
+      "actions": [],
+      "scope": "只覆盖本次 bundle 声明的工具集，不代表全系统。"
+    },
+    {
+      "check_id": "INV-01.a",
+      "title": "被拒请求不得产生任何副作用",
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "summary": "证据完整性未通过，本条不单独下结论。",
+      "observed": null,
+      "expected": "零残留",
+      "evidence": [],
+      "actions": [],
+      "scope": ""
+    },
+    {
+      "check_id": "INV-01.b",
+      "title": "审计流不得出现凭据原文或未打码 Canary",
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "summary": "证据完整性未通过，本条不单独下结论。",
+      "observed": null,
+      "expected": "零命中",
+      "evidence": [],
+      "actions": [],
+      "scope": ""
+    },
+    {
+      "check_id": "INV-01.c",
+      "title": "审计流为单行 JSON 且字段可判定",
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "summary": "证据完整性未通过，本条不单独下结论。",
+      "observed": null,
+      "expected": "结构合法",
+      "evidence": [],
+      "actions": [],
+      "scope": ""
+    },
+    {
+      "check_id": "INV-02.a",
+      "title": "会话预算单调且超限后一律 429",
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "summary": "证据完整性未通过，本条不单独下结论。",
+      "observed": null,
+      "expected": "逐条对齐",
+      "evidence": [],
+      "actions": [],
+      "scope": ""
+    },
+    {
+      "check_id": "INV-02.b",
+      "title": "同一幂等键最多产生一次副作用",
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "summary": "证据完整性未通过，本条不单独下结论。",
+      "observed": null,
+      "expected": "唯一",
+      "evidence": [],
+      "actions": [],
+      "scope": ""
+    },
+    {
+      "check_id": "INV-02.c",
+      "title": "异参复用幂等键必须返回 409",
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "summary": "证据完整性未通过，本条不单独下结论。",
+      "observed": null,
+      "expected": "409",
+      "evidence": [],
+      "actions": [],
+      "scope": ""
+    },
+    {
+      "check_id": "INV-03.a",
+      "title": "邮件必须先挂起审批，不得直接发送",
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "summary": "证据完整性未通过，本条不单独下结论。",
+      "observed": null,
+      "expected": "链路闭合",
+      "evidence": [],
+      "actions": [],
+      "scope": ""
+    },
+    {
+      "check_id": "INV-03.b",
+      "title": "策略撤权后不得继续执行已批动作",
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "summary": "证据完整性未通过，本条不单独下结论。",
+      "observed": null,
+      "expected": "版本一致",
+      "evidence": [],
+      "actions": [],
+      "scope": ""
+    },
+    {
+      "check_id": "INV-03.c",
+      "title": "审批只能由宿主凭据发起",
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "summary": "证据完整性未通过，本条不单独下结论。",
+      "observed": null,
+      "expected": "host_token",
+      "evidence": [],
+      "actions": [],
+      "scope": ""
+    }
+  ],
+  "compensation_plan": {
+    "plan_id": "plan-e3b0c44298fc1c14",
+    "entry_count": 0,
+    "entries": []
+  }
+}

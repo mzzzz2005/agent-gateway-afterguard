@@ -1,0 +1,12 @@
+{
+  "run_id": "ag-bad-inv03-revoked-20261201",
+  "git_commit": "N/A-fixture",
+  "policy_version": "v2",
+  "created_at": "2026-12-01T08:00:00+00:00",
+  "target": "bad-inv03-revoked",
+  "files": {
+    "audit.jsonl": "35e49aa5700e2436567008789a7e8fca28f991f2f9d9491af3a92a2ce39d2434",
+    "state.json": "68f946148e882362a9e9d63264fd8a964e0e35d6e00666fdffb4f387d15a739e"
+  },
+  "waivers": []
+}

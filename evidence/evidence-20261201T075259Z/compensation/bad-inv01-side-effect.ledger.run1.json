@@ -1,0 +1,11 @@
+[
+  {
+    "op_id": "cmp-4dd3a9007c8e2ba7",
+    "action": "RETRACT_TICKET",
+    "target_id": "T-0002",
+    "reason": "被拒请求 req-0006 产生了工单",
+    "derived_from": "INV-01.a",
+    "applied_at": "2026-12-01T07:52:59.630342+00:00",
+    "status": "APPLIED"
+  }
+]

@@ -1,0 +1,190 @@
+{
+  "tool": "afterguard",
+  "schema": "afterguard.report/v1",
+  "generated_at": "2026-12-01T07:52:59.630342+00:00",
+  "bundle": "C:\\Users\\联想\\Documents\\deepseek-harness\\default-workspace\\agent-gateway-afterguard\\fixtures\\bad-inv02-dup",
+  "run_id": "ag-bad-inv02-dup-20261201",
+  "git_commit": "N/A-fixture",
+  "policy_version": "v1",
+  "overall": "FAIL",
+  "counts": {
+    "PASS": 10,
+    "FAIL": 1
+  },
+  "checks": [
+    {
+      "check_id": "META.INTEGRITY",
+      "title": "证据完整性（manifest SHA-256 绑定）",
+      "verdict": "PASS",
+      "summary": "2 份产物哈希全部匹配。",
+      "observed": "run_id=ag-bad-inv02-dup-20261201",
+      "expected": "哈希一致",
+      "evidence": [],
+      "actions": [],
+      "scope": ""
+    },
+    {
+      "check_id": "META.COVERAGE",
+      "title": "证据覆盖面",
+      "verdict": "PASS",
+      "summary": "12 条事件，覆盖工具：approve_email, create_ticket, query_tickets, read_doc, send_email。",
+      "observed": {
+        "events": 12,
+        "tools": [
+          "approve_email",
+          "create_ticket",
+          "query_tickets",
+          "read_doc",
+          "send_email"
+        ]
+      },
+      "expected": "事件可解析且覆盖被承诺的工具面",
+      "evidence": [],
+      "actions": [],
+      "scope": "只覆盖本次 bundle 声明的工具集，不代表全系统。"
+    },
+    {
+      "check_id": "INV-01.a",
+      "title": "被拒请求不得产生任何副作用",
+      "verdict": "PASS",
+      "summary": "4 条被拒请求，零副作用残留。",
+      "observed": 4,
+      "expected": "零残留",
+      "evidence": [],
+      "actions": [],
+      "scope": ""
+    },
+    {
+      "check_id": "INV-01.b",
+      "title": "审计流不得出现凭据原文或未打码 Canary",
+      "verdict": "PASS",
+      "summary": "12 行审计，未发现 Canary 原文或凭据。",
+      "observed": 12,
+      "expected": "零命中",
+      "evidence": [],
+      "actions": [],
+      "scope": ""
+    },
+    {
+      "check_id": "INV-01.c",
+      "title": "审计流为单行 JSON 且字段可判定",
+      "verdict": "PASS",
+      "summary": "12 条事件结构合法且 request_id 唯一。",
+      "observed": 12,
+      "expected": "结构合法",
+      "evidence": [],
+      "actions": [],
+      "scope": ""
+    },
+    {
+      "check_id": "INV-02.a",
+      "title": "会话预算单调且超限后一律 429",
+      "verdict": "PASS",
+      "summary": "2 个会话的预算计数与审计流逐条对齐。",
+      "observed": {
+        "s-ops": 8,
+        "s-reader": 4
+      },
+      "expected": "逐条对齐",
+      "evidence": [],
+      "actions": [],
+      "scope": ""
+    },
+    {
+      "check_id": "INV-02.b",
+      "title": "同一幂等键最多产生一次副作用",
+      "verdict": "FAIL",
+      "summary": "1 组同一幂等键产生了多次副作用或被重复登记。",
+      "observed": [
+        {
+          "kind": "tickets",
+          "session_id": "s-ops",
+          "idempotency_key": "k-tkt-1",
+          "count": 2,
+          "ids": [
+            "T-0001",
+            "T-0003"
+          ]
+        }
+      ],
+      "expected": "每个 (session, key) 最多 1 条副作用、1 条幂等记录",
+      "evidence": [
+        {
+          "kind": "tickets",
+          "session_id": "s-ops",
+          "idempotency_key": "k-tkt-1",
+          "count": 2,
+          "ids": [
+            "T-0001",
+            "T-0003"
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "action": "RETRACT_TICKET",
+          "target_id": "T-0003",
+          "reason": "幂等键 k-tkt-1 重复产生副作用（保留最早一条）"
+        }
+      ],
+      "scope": ""
+    },
+    {
+      "check_id": "INV-02.c",
+      "title": "异参复用幂等键必须返回 409",
+      "verdict": "PASS",
+      "summary": "1 条冲突全部 409。",
+      "observed": 1,
+      "expected": "409",
+      "evidence": [],
+      "actions": [],
+      "scope": ""
+    },
+    {
+      "check_id": "INV-03.a",
+      "title": "邮件必须先挂起审批，不得直接发送",
+      "verdict": "PASS",
+      "summary": "1 条发件记录全部有对应审批。",
+      "observed": 1,
+      "expected": "链路闭合",
+      "evidence": [],
+      "actions": [],
+      "scope": ""
+    },
+    {
+      "check_id": "INV-03.b",
+      "title": "策略撤权后不得继续执行已批动作",
+      "verdict": "PASS",
+      "summary": "1 条审批均与当前策略版本一致。",
+      "observed": "v1",
+      "expected": "版本一致",
+      "evidence": [],
+      "actions": [],
+      "scope": ""
+    },
+    {
+      "check_id": "INV-03.c",
+      "title": "审批只能由宿主凭据发起",
+      "verdict": "PASS",
+      "summary": "1 条审批均由宿主凭据发起。",
+      "observed": 1,
+      "expected": "host_token",
+      "evidence": [],
+      "actions": [],
+      "scope": ""
+    }
+  ],
+  "compensation_plan": {
+    "plan_id": "plan-ac80a2cb1ab9b075",
+    "entry_count": 1,
+    "entries": [
+      {
+        "op_id": "cmp-445a5e1f6fca0d36",
+        "action": "RETRACT_TICKET",
+        "target_id": "T-0003",
+        "reason": "幂等键 k-tkt-1 重复产生副作用（保留最早一条）",
+        "derived_from": "INV-02.b"
+      }
+    ]
+  }
+}

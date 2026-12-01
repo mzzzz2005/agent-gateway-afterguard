@@ -1,0 +1,12 @@
+{
+  "run_id": "ag-bad-inv02-budget-20261201",
+  "git_commit": "N/A-fixture",
+  "policy_version": "v1",
+  "created_at": "2026-12-01T08:00:00+00:00",
+  "target": "bad-inv02-budget",
+  "files": {
+    "audit.jsonl": "4363cec69a426e0a1042d025e80dbd9cda82ba4d4c69f80afd5a5f71dca3bef6",
+    "state.json": "c4e92c5cc81b62ba9974209555e2159946b1d1d905a84a585d75c93458c5099b"
+  },
+  "waivers": []
+}

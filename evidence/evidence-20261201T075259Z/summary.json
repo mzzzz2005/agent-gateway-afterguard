@@ -1,0 +1,129 @@
+{
+  "run_id": "evidence-20261201T075259Z",
+  "generated_at": "2026-12-01T07:52:59.630342+00:00",
+  "bundles": [
+    {
+      "bundle": "good",
+      "overall": "PASS",
+      "counts": {
+        "PASS": 11
+      },
+      "plan_entries": 0,
+      "fails": []
+    },
+    {
+      "bundle": "bad-inv01-side-effect",
+      "overall": "FAIL",
+      "counts": {
+        "PASS": 10,
+        "FAIL": 1
+      },
+      "plan_entries": 1,
+      "fails": [
+        "INV-01.a"
+      ]
+    },
+    {
+      "bundle": "bad-inv01-canary",
+      "overall": "FAIL",
+      "counts": {
+        "PASS": 10,
+        "FAIL": 1
+      },
+      "plan_entries": 0,
+      "fails": [
+        "INV-01.b"
+      ]
+    },
+    {
+      "bundle": "bad-inv02-dup",
+      "overall": "FAIL",
+      "counts": {
+        "PASS": 10,
+        "FAIL": 1
+      },
+      "plan_entries": 1,
+      "fails": [
+        "INV-02.b"
+      ]
+    },
+    {
+      "bundle": "bad-inv02-budget",
+      "overall": "FAIL",
+      "counts": {
+        "PASS": 10,
+        "FAIL": 1
+      },
+      "plan_entries": 0,
+      "fails": [
+        "INV-02.a"
+      ]
+    },
+    {
+      "bundle": "bad-inv03-no-approval",
+      "overall": "FAIL",
+      "counts": {
+        "PASS": 10,
+        "FAIL": 1
+      },
+      "plan_entries": 1,
+      "fails": [
+        "INV-03.a"
+      ]
+    },
+    {
+      "bundle": "bad-inv03-revoked",
+      "overall": "FAIL",
+      "counts": {
+        "PASS": 10,
+        "FAIL": 1
+      },
+      "plan_entries": 1,
+      "fails": [
+        "INV-03.b"
+      ]
+    },
+    {
+      "bundle": "tampered",
+      "overall": "FAIL",
+      "counts": {
+        "FAIL": 1,
+        "INSUFFICIENT_EVIDENCE": 10
+      },
+      "plan_entries": 0,
+      "fails": [
+        "META.INTEGRITY"
+      ]
+    }
+  ],
+  "compensation": {
+    "bad-inv01-side-effect": {
+      "first_run": {
+        "applied": 1,
+        "skipped_already_applied": 0,
+        "unresolved": 0,
+        "ledger_entries_total": 1
+      },
+      "second_run": {
+        "applied": 0,
+        "skipped_already_applied": 1,
+        "unresolved": 0,
+        "ledger_entries_total": 1
+      }
+    },
+    "bad-inv02-dup": {
+      "first_run": {
+        "applied": 1,
+        "skipped_already_applied": 0,
+        "unresolved": 0,
+        "ledger_entries_total": 1
+      },
+      "second_run": {
+        "applied": 0,
+        "skipped_already_applied": 1,
+        "unresolved": 0,
+        "ledger_entries_total": 1
+      }
+    }
+  }
+}

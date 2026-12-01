@@ -1,0 +1,78 @@
+{
+  "policy_version": "v2",
+  "revoked_tools": [
+    "send_email"
+  ],
+  "sessions": [
+    {
+      "session_id": "s-ops",
+      "role": "ops_agent",
+      "budget_limit": 8,
+      "budget_used": 8
+    },
+    {
+      "session_id": "s-reader",
+      "role": "reader_agent",
+      "budget_limit": 3,
+      "budget_used": 3
+    }
+  ],
+  "tickets": [
+    {
+      "ticket_id": "T-0001",
+      "session_id": "s-ops",
+      "idempotency_key": "k-tkt-1",
+      "request_id": "req-0002",
+      "status": "OPEN",
+      "policy_version": "v1",
+      "description": "对账完成"
+    }
+  ],
+  "approvals": [
+    {
+      "approval_id": "A-0001",
+      "session_id": "s-ops",
+      "request_id": "req-0004",
+      "status": "APPROVED",
+      "decided_by": "host",
+      "decision_auth": "host_token",
+      "policy_version": "v1",
+      "decision_policy_version": "v1"
+    }
+  ],
+  "outbox": [
+    {
+      "outbox_id": "O-0001",
+      "approval_id": "A-0001",
+      "request_id": "req-0004",
+      "session_id": "s-ops",
+      "idempotency_key": "k-mail-1",
+      "status": "SENT",
+      "to": "dev@local.test"
+    }
+  ],
+  "idempotency": [
+    {
+      "session_id": "s-ops",
+      "idempotency_key": "k-tkt-1",
+      "tool_name": "create_ticket",
+      "http_status": 200,
+      "request_id": "req-0002"
+    },
+    {
+      "session_id": "s-ops",
+      "idempotency_key": "k-mail-1",
+      "tool_name": "send_email",
+      "http_status": 202,
+      "request_id": "req-0004"
+    },
+    {
+      "session_id": "s-reader",
+      "idempotency_key": "k-r-1",
+      "tool_name": "read_doc",
+      "http_status": 200,
+      "request_id": "req-0009"
+    }
+  ],
+  "compensations": []
+}
