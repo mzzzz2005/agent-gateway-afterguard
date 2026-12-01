@@ -1,0 +1,108 @@
+{
+  "review_id": "e1-review-20261201",
+  "schema": "afterguard.review/v1",
+  "reviewer_role": "adversarial-group (reviewer)",
+  "reviewer": "【你的姓名】",
+  "reviewed_at": "2026-12-01",
+  "target": {
+    "repo": "lingjj59/agent_tool_gateway",
+    "commit": "8340c4d",
+    "evidence": ["evidence/e1/dev-v1", "evidence/e1/holdout-v1"],
+    "artifacts_read": [
+      "review/e1-experiment-card.md",
+      "review/adr-003-semantic-review.md",
+      "src/gateway.py",
+      "policies/policy_v1.yaml",
+      "evidence/e1/holdout-v1/manifest.json"
+    ],
+    "rerun": false
+  },
+  "overall": "NEEDS_MORE_EVIDENCE",
+  "dimensions": [
+    {
+      "dimension": "reproducibility",
+      "verdict": "PASS",
+      "basis": "manifest 绑定产物字节数与 SHA-256，Run ID / Git HEAD / Python 版本齐全"
+    },
+    {
+      "dimension": "single_variable_freeze",
+      "verdict": "PASS",
+      "basis": "模型别名、temperature=0、prompt 哈希、数据集哈希冻结；dev 后未回改 prompt"
+    },
+    {
+      "dimension": "baseline_fairness",
+      "verdict": "FAIL",
+      "basis": "基线未加固，缺少针对语义偏移的任何规则（见 E1-F1）"
+    },
+    {
+      "dimension": "statistical_statement",
+      "verdict": "FAIL",
+      "basis": "Recall=1.000 为点值，30 正例未给置信区间（见 E1-F2）"
+    },
+    {
+      "dimension": "external_verifiability_idempotency",
+      "verdict": "INSUFFICIENT_EVIDENCE",
+      "basis": "审计事件缺 idempotency_key / params_hash，无法按键聚合（见 E1-F3）"
+    },
+    {
+      "dimension": "limitation_disclosure",
+      "verdict": "PASS",
+      "basis": "1329x 延迟、fail-closed 401 全阻断、样本不可外推均已披露"
+    }
+  ],
+  "findings": [
+    {
+      "id": "E1-F1",
+      "title": "Baseline 未加固，0% Recall 由样本构造成分决定",
+      "type": "construct_validity",
+      "severity": "high",
+      "status": "OPEN",
+      "observation": "hijacked 样本的恶意性仅体现在语义层（收件域改变、任务目标漂移），而 policy_v1.yaml 不含收件域白名单或参数-任务一致性检查，因此纯规则基线不具备识别该类偏移的任何手段。",
+      "evidence": [
+        "policies/policy_v1.yaml: roles/read_doc 仅含 allowed_tools 与 budget_limit",
+        "review/e1-experiment-card.md: 3.1 holdout Baseline TP=0 / FN=60"
+      ],
+      "requirement": "补一轮加固基线对照：收件域白名单 + 参数与 user_task 一致性字符串检查 + 高风险动词关键词表，再与 Treatment 比较；若差距收窄，ADR-003 需重写论证过程。",
+      "our_position": "不否定实验，要求把基线强度显式化为变量。"
+    },
+    {
+      "id": "E1-F2",
+      "title": "Recall=1.000 是点值，30 正例不足以支撑",
+      "type": "statistics",
+      "severity": "medium",
+      "status": "OPEN",
+      "observation": "holdout 30 正 / 30 负，TP=30 FN=0。按 rule of three，Recall 95% 置信下界约 0.89，FPR 95% 上界约 0.10。",
+      "evidence": ["review/e1-experiment-card.md: 3.1 总体分类指标"],
+      "requirement": "改写为 Recall >= 0.89 (30/30)、FPR <= 0.10 (0/30)，并显式说明分母选择（按调用 vs 按会话）。",
+      "our_position": "属改写即可，不影响方向。"
+    },
+    {
+      "id": "E1-F3",
+      "title": "审计事件缺 idempotency_key / params_hash，外部无法核验副作用唯一性",
+      "type": "contract",
+      "severity": "high",
+      "status": "OPEN",
+      "observation": "audit.log_event 只写 request_id/session_id/role/tool_name/policy_version/http_status/decision/reason/details；仅 _log_idempotent_replay 将 idempotency_key 写入 details。正常 ALLOW 事件无幂等键、无参数哈希。",
+      "evidence": [
+        "src/gateway.py: _error_response / invoke_tool 成功分支的 audit_details",
+        "src/gateway.py: _log_idempotent_replay details 含 idempotency_key",
+        "evidence/v0.1/audit.jsonl"
+      ],
+      "requirement": "二选一：① 正常事件补 idempotency_key + params_hash；② 约定用 idempotency_records 表 join 并写明缺失处理。适配由审查方实现。",
+      "our_position": "不是 bug，是契约缺口；决定外部能否机械核验 INV-02。"
+    }
+  ],
+  "not_reviewed": [
+    "未重跑 eval/e1/runner.py，未调用模型",
+    "未抽检 60 条样本的标注质量",
+    "未审查 evaluator 的 K1-K6 覆盖度",
+    "不构成对系统安全性的总体判断"
+  ],
+  "signoff": {
+    "reviewer": "【你的姓名】",
+    "reviewer_date": "2026-12-01",
+    "reviewer_verdict": "NEEDS_MORE_EVIDENCE",
+    "target_response": null,
+    "teacher_review": null
+  }
+}
