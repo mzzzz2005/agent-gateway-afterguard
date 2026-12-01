@@ -7,3 +7,6 @@ __pycache__/
 /state.compensated.json
 /compensations.jsonl
 /card.md
+
+# 对组的原始产物不复制进本仓库：用 scripts/fetch_external.py 现取，保证来源可追溯
+/external/
