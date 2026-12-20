@@ -1,0 +1,33 @@
+{
+  "run_id": "drill-20261220T134537Z",
+  "generated_at": "2026-12-20T13:45:37.135014+00:00",
+  "fixtures_rebuilt": true,
+  "tests": {
+    "run": 24,
+    "failures": 0,
+    "errors": 0,
+    "ok": true
+  },
+  "checks": {
+    "good": "PASS",
+    "bad-inv01-side-effect": "FAIL"
+  },
+  "crash_recovery": {
+    "first_run": {
+      "applied": 0,
+      "skipped_already_applied": 0,
+      "unresolved": 0,
+      "ledger_entries_total": 1,
+      "simulated_crash": true
+    },
+    "second_run": {
+      "applied": 1,
+      "skipped_already_applied": 0,
+      "unresolved": 0,
+      "ledger_entries_total": 1,
+      "simulated_crash": false
+    },
+    "ticket_status": "RETRACTED",
+    "ledger_entries": 1
+  }
+}

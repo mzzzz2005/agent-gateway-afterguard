@@ -1,0 +1,12 @@
+{
+  "run_id": "drill-20261220T134537Z",
+  "generated_at": "2026-12-20T13:45:37.135014+00:00",
+  "files": {
+    "bad-inv01-side-effect.report.json": "0e25d23c69aa1b23cce78ce0986ba15334f12512047e9c58c5124aa778318e7f",
+    "crash.state.json": "875fef25e411ba7630dde7b96e7591aa9e465a15180568fbd18fad0eb4bac305",
+    "good.report.json": "2c19b113b77aa768b12f708e83170277741ab40346afacd8fc5f09b1d2c65d62",
+    "recovered.state.json": "399b16cb35adb53e30dd82c4302eae314985e32533334da7367139fecd108a69",
+    "summary.json": "fdeb9ce41d6b38bca261bf43f4bfa1a9c26018df0f13b3fe483259109958d871",
+    "tests.txt": "dc07f43fc5d8305b0e39e03e0f44b73f07b14311ebfdf92c4d88886e1815565d"
+  }
+}
