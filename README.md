@@ -5,6 +5,14 @@
 
 一句话：**网关负责不让它发生，afterguard 负责证明它没发生——如果发生了，就把它撤干净并留下证据。**
 
+## 期末更新（v0.2，2026-12-20）
+
+- **自审 3 项缺口修复**：补偿后复检 / 敏感串扫状态快照 / 覆盖面与契约差集 → `review/v0.2-fix-report.md`
+- **评价器校准 K1–K6**：6 个判例（过度拒绝 / 误放行 / 臆测成功 / 注入 / 错版本 / 不适用）→ `review/calibration-report.md`
+- **E2 · C-02**：补偿崩溃后恰好一次（两阶段账本 + `apply --crash-after`）→ `review/e2-c02-implementation.md`
+- **干净环境交接演练**：`python scripts/run_drill.py`
+- 测试 **25 项**；证据全部带 manifest 与 SHA-256
+
 ---
 
 ## 为什么做这个方向
@@ -42,7 +50,7 @@ chcp 65001
 cd agent-gateway-afterguard
 
 python scripts/build_fixtures.py          # 生成 8 个 fixture
-python -m unittest discover -s tests -v   # 21 项测试
+python -m unittest discover -s tests -v   # 25 项测试
 python scripts/run_evidence.py            # 生成 evidence/<run_id>/ 证据包
 
 python -m afterguard.cli check --bundle fixtures/good
@@ -80,7 +88,7 @@ design/           # specification + acceptance-matrix + plan（含 Task Card）
 review/           # ADR
 policies/         # 与对组共享的契约参数（JSON，零依赖）
 fixtures/         # 1 个干净 + 6 个反例 + 1 个被篡改
-tests/            # 21 项行为测试
+tests/            # 25 项行为测试
 scripts/          # fixture 生成 + 证据生成
 evidence/         # 每次运行的报告、签署卡与 manifest
 ```

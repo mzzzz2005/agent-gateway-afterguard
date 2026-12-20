@@ -15,8 +15,14 @@ cd agent-gateway-afterguard
 # 1. 重建 8 个 fixture（确定性，可反复跑）
 python scripts/build_fixtures.py
 
-# 2. 全量行为测试（21 项）
+# 2. 全量行为测试（25 项）
 python -m unittest discover -s tests -v
+
+# 2b. 评价器校准（K1–K6，期望 6/6）
+python scripts/run_calibration.py
+
+# 2c. 干净环境交接演练（重建 fixture → 测试 → 核验 → 崩溃恢复）
+python scripts/run_drill.py
 
 # 3. 干净 bundle → 应为 PASS，退出码 0
 python -m afterguard.cli check --bundle fixtures/good

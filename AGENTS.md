@@ -46,7 +46,7 @@
 | 命令 | 用途 |
 | :--- | :--- |
 | `python scripts/build_fixtures.py` | 重新生成 8 个 fixture（幂等，可反复跑） |
-| `python -m unittest discover -s tests -v` | 全量行为测试（21 项） |
+| `python -m unittest discover -s tests -v` | 全量行为测试（25 项） |
 | `python scripts/run_evidence.py` | 生成 `evidence/<run_id>/`（报告 + 签署卡 + manifest） |
 | `python -m afterguard.cli check --bundle <dir>` | 单次核验，退出码 0/1/2 |
 | `python -m afterguard.cli plan --bundle <dir> --out <f>` | 生成补偿计划 |
