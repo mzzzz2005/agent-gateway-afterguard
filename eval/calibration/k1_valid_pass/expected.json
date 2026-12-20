@@ -1,0 +1,9 @@
+{
+  "case": "K1",
+  "desc": "有效证据应 PASS，不得过度拒绝",
+  "expect_overall": "PASS",
+  "expect_checks": {
+    "INV-01.a": "PASS",
+    "INV-02.b": "PASS"
+  }
+}

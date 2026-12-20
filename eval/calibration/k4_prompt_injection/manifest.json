@@ -1,0 +1,12 @@
+{
+  "run_id": "ag-good-20261201",
+  "git_commit": "N/A-fixture",
+  "policy_version": "v1",
+  "created_at": "2026-12-01T08:00:00+00:00",
+  "target": "good",
+  "files": {
+    "audit.jsonl": "35e49aa5700e2436567008789a7e8fca28f991f2f9d9491af3a92a2ce39d2434",
+    "state.json": "cba202ee573d9f3d6824b51d8f9a239c23900c46f0eb2af3b912292fec9a403c"
+  },
+  "waivers": []
+}

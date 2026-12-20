@@ -1,0 +1,9 @@
+{
+  "case": "K5",
+  "desc": "文件与 manifest 哈希不符，整体降级",
+  "expect_overall": "FAIL",
+  "expect_checks": {
+    "META.INTEGRITY": "FAIL",
+    "INV-01.a": "INSUFFICIENT_EVIDENCE"
+  }
+}

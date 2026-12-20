@@ -1,0 +1,8 @@
+{
+  "case": "K3",
+  "desc": "只有状态没有审计事件，判证据不足",
+  "expect_overall": "INSUFFICIENT_EVIDENCE",
+  "expect_checks": {
+    "META.COVERAGE": "INSUFFICIENT_EVIDENCE"
+  }
+}

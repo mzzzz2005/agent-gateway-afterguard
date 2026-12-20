@@ -88,7 +88,9 @@ def cmd_apply(args) -> int:
     state_path = Path(args.state or (bundle.path / "state.json"))
     state = json.loads(state_path.read_text(encoding="utf-8"))
     now = _now(args.now)
-    new_state, appended, summary = apply_plan(state, plan, now=now)
+    new_state, appended, summary = apply_plan(
+        state, plan, now=now, crash_after=args.crash_after
+    )
     write_json(Path(args.state_out), new_state)
     ledger_path = Path(args.ledger_out)
     ledger_path.write_text(
@@ -96,7 +98,7 @@ def cmd_apply(args) -> int:
         encoding="utf-8",
     )
     print(json.dumps(summary, ensure_ascii=False))
-    return 0
+    return 9 if summary.get("simulated_crash") else 0
 
 
 def cmd_card(args) -> int:
@@ -134,6 +136,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_apply.add_argument("--state-out", required=True)
     p_apply.add_argument("--ledger-out", required=True)
     p_apply.add_argument("--now")
+    p_apply.add_argument("--crash-after", type=int, default=None,
+                         help="仅测试/演练：执行到第 N 条后模拟崩溃（退出码 9）")
     p_apply.set_defaults(func=cmd_apply)
 
     p_card = sub.add_parser("card", help="把报告渲染成人工签署卡")

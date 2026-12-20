@@ -1,0 +1,8 @@
+{
+  "case": "K2",
+  "desc": "被拒请求留下副作用，必须 FAIL",
+  "expect_overall": "FAIL",
+  "expect_checks": {
+    "INV-01.a": "FAIL"
+  }
+}

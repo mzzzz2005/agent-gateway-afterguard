@@ -1,0 +1,8 @@
+{
+  "case": "K6",
+  "desc": "不适用须有批准记录",
+  "expect_overall": "PASS",
+  "expect_checks": {
+    "INV-02.c": "NOT_APPLICABLE"
+  }
+}

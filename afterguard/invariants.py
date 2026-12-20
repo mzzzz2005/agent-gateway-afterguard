@@ -301,6 +301,10 @@ def check_budget_monotonic(bundle: Bundle, cfg: dict[str, Any]) -> dict[str, Any
         return _result(cid, title, "INSUFFICIENT_EVIDENCE",
                        "state.json 中没有会话表，无法核对预算。",
                        expected="sessions[] 含 budget_limit / budget_used")
+    if not bundle.events:
+        return _result(cid, title, "INSUFFICIENT_EVIDENCE",
+                       "审计流为空，无法核对预算计数——缺证据不等于违规。",
+                       observed=0, expected="至少 1 条工具调用事件")
 
     for sid, events in by_session.items():
         session = sessions.get(sid)
@@ -443,10 +447,20 @@ def check_email_requires_approval(bundle: Bundle, cfg: dict[str, Any]) -> dict[s
     pending_events = {
         str(e.get("request_id")) for e in bundle.events if e.get("http_status") == 202
     }
+    events_by_rid: dict[str, list[dict[str, Any]]] = {}
+    for event in bundle.events:
+        events_by_rid.setdefault(str(event.get("request_id")), []).append(event)
+    audit_missing: list[dict[str, Any]] = []
     for approval in bundle.records("approvals"):
         if approval.get("status") in {"APPROVED", "EXECUTED"}:
             rid = str(approval.get("request_id"))
-            if rid not in pending_events:
+            if rid not in events_by_rid:
+                # 审计流里根本没有这次请求：缺证据，不等于违规
+                audit_missing.append(
+                    {"kind": "approval_audit_missing",
+                     "approval_id": approval.get("approval_id"), "request_id": rid}
+                )
+            elif rid not in pending_events:
                 problems.append({"kind": "approval_without_pending_event",
                                  "approval_id": approval.get("approval_id"),
                                  "request_id": rid})
@@ -460,6 +474,12 @@ def check_email_requires_approval(bundle: Bundle, cfg: dict[str, Any]) -> dict[s
                        f"{len(problems)} 处邮件与审批链路不闭合。",
                        observed=problems[:5], expected="每条发件记录都必须有同 request_id 的已批准审批单",
                        evidence=problems[:5], actions=actions)
+    if audit_missing:
+        return _result(cid, title, "INSUFFICIENT_EVIDENCE",
+                       f"{len(audit_missing)} 条已批准审批对应的请求在审计流中不存在，"
+                       "无法确认是否先有 202——缺证据不等于违规。",
+                       observed=audit_missing[:5],
+                       expected="同 request_id 先在审计流中有 202 挂起事件")
     return _result(cid, title, "PASS",
                    f"{len(bundle.records('outbox'))} 条发件记录全部有对应审批。",
                    observed=len(bundle.records("outbox")), expected="链路闭合")

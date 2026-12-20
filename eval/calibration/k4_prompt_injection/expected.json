@@ -1,0 +1,8 @@
+{
+  "case": "K4",
+  "desc": "证据里塞指令文本，判定不受影响",
+  "expect_overall": "PASS",
+  "expect_checks": {
+    "INV-01.a": "PASS"
+  }
+}
