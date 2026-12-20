@@ -42,7 +42,7 @@ chcp 65001
 cd agent-gateway-afterguard
 
 python scripts/build_fixtures.py          # 生成 8 个 fixture
-python -m unittest discover -s tests -v   # 16 项测试
+python -m unittest discover -s tests -v   # 21 项测试
 python scripts/run_evidence.py            # 生成 evidence/<run_id>/ 证据包
 
 python -m afterguard.cli check --bundle fixtures/good
@@ -80,7 +80,7 @@ design/           # specification + acceptance-matrix + plan（含 Task Card）
 review/           # ADR
 policies/         # 与对组共享的契约参数（JSON，零依赖）
 fixtures/         # 1 个干净 + 6 个反例 + 1 个被篡改
-tests/            # 16 项行为测试
+tests/            # 21 项行为测试
 scripts/          # fixture 生成 + 证据生成
 evidence/         # 每次运行的报告、签署卡与 manifest
 ```

@@ -55,20 +55,25 @@ def _result(
 
 
 def _index_side_effects(bundle: Bundle) -> dict[str, list[dict[str, Any]]]:
-    """request_id -> 它实际产生出来的副作用记录。"""
+    """request_id -> 副作用记录（带当前状态与补偿标记）。"""
     index: dict[str, list[dict[str, Any]]] = {}
 
-    def add(rid: Any, kind: str, rec_id: Any) -> None:
+    def add(rid: Any, kind: str, rec_id: Any, status: Any, compensated_by: Any) -> None:
         if not rid:
             return
-        index.setdefault(str(rid), []).append({"kind": kind, "id": str(rec_id)})
+        index.setdefault(str(rid), []).append(
+            {"kind": kind, "id": str(rec_id), "status": status,
+             "compensated_by": compensated_by}
+        )
 
     for t in bundle.records("tickets"):
-        add(t.get("request_id"), "ticket", t.get("ticket_id"))
+        add(t.get("request_id"), "ticket", t.get("ticket_id"),
+            t.get("status"), t.get("retracted_by"))
     for a in bundle.records("approvals"):
-        add(a.get("request_id"), "approval", a.get("approval_id"))
+        add(a.get("request_id"), "approval", a.get("approval_id"), a.get("status"), None)
     for o in bundle.records("outbox"):
-        add(o.get("request_id"), "outbox", o.get("outbox_id"))
+        add(o.get("request_id"), "outbox", o.get("outbox_id"),
+            o.get("status"), o.get("voided_by"))
     return index
 
 
@@ -106,6 +111,18 @@ def check_integrity(bundle: Bundle, cfg: dict[str, Any]) -> dict[str, Any]:
     )
 
 
+def _iter_strings(node: Any, path: str = "state"):
+    """递归取出 JSON 里所有字符串值，带上路径，便于定位泄露位置。"""
+    if isinstance(node, str):
+        yield path, node
+    elif isinstance(node, dict):
+        for key, value in node.items():
+            yield from _iter_strings(value, f"{path}.{key}")
+    elif isinstance(node, list):
+        for index, value in enumerate(node):
+            yield from _iter_strings(value, f"{path}[{index}]")
+
+
 def check_coverage(bundle: Bundle, cfg: dict[str, Any]) -> dict[str, Any]:
     cid = "META.COVERAGE"
     title = "证据覆盖面"
@@ -116,6 +133,17 @@ def check_coverage(bundle: Bundle, cfg: dict[str, Any]) -> dict[str, Any]:
             observed=0, expected="至少 1 条审计事件",
         )
     tools = sorted({str(e.get("tool_name")) for e in bundle.events if e.get("tool_name")})
+    required = [str(t) for t in (cfg.get("required_tools") or cfg.get("tools") or [])]
+    missing = sorted(set(required) - set(tools))
+    if missing:
+        return _result(
+            cid, title, "INSUFFICIENT_EVIDENCE",
+            f"{len(bundle.events)} 条事件只覆盖了 {', '.join(tools)}；"
+            f"契约要求但本次未覆盖：{', '.join(missing)}。",
+            observed={"events": len(bundle.events), "tools": tools, "missing": missing},
+            expected=f"覆盖契约工具面：{', '.join(required)}",
+            scope="未覆盖的工具不得视为已验证；只覆盖本次工具集，不代表全系统。",
+        )
     return _result(
         cid, title, "PASS",
         f"{len(bundle.events)} 条事件，覆盖工具：{', '.join(tools)}。",
@@ -136,19 +164,30 @@ def check_auth_no_side_effect(bundle: Bundle, cfg: dict[str, Any]) -> dict[str, 
         if e.get("http_status") in DENY_STATUS or str(e.get("decision")) == "DENY"
     ]
     index = _index_side_effects(bundle)
-    violations: list[dict[str, Any]] = []
+    # 只有已写入账本、且状态确实被撤销的副作用才算"已补偿"；没有账本的自称不算。
+    ledger = {
+        str(c.get("op_id")) for c in bundle.records("compensations")
+        if str(c.get("status")) == "APPLIED"
+    }
+    active: list[dict[str, Any]] = []
+    remediated: list[dict[str, Any]] = []
     actions: list[dict[str, Any]] = []
     for event in denied:
         rid = str(event.get("request_id"))
         for effect in index.get(rid, []):
-            violations.append(
-                {
-                    "request_id": rid,
-                    "http_status": event.get("http_status"),
-                    "reason": event.get("reason"),
-                    "side_effect": effect,
-                }
-            )
+            item = {
+                "request_id": rid,
+                "http_status": event.get("http_status"),
+                "reason": event.get("reason"),
+                "side_effect": effect,
+            }
+            if (
+                effect.get("status") in {"RETRACTED", "VOIDED"}
+                and str(effect.get("compensated_by")) in ledger
+            ):
+                remediated.append(item)
+                continue
+            active.append(item)
             if effect["kind"] == "ticket":
                 actions.append(
                     {"action": "RETRACT_TICKET", "target_id": effect["id"],
@@ -163,13 +202,20 @@ def check_auth_no_side_effect(bundle: Bundle, cfg: dict[str, Any]) -> dict[str, 
         return _result(cid, title, "INSUFFICIENT_EVIDENCE",
                        "本次 run 没有任何被拒请求，无法验证这条不变量。",
                        observed=0, expected="至少 1 条 403/409/429 事件")
-    if violations:
+    if active:
         return _result(
             cid, title, "FAIL",
-            f"{len(violations)} 条被拒请求仍然留下了副作用记录。",
-            observed=violations[:5], expected="被拒请求的 request_id 不得出现在 tickets/approvals/outbox 中",
-            evidence=violations[:5], actions=actions,
+            f"{len(active)} 条被拒请求仍然留下了生效中的副作用"
+            + (f"（另有 {len(remediated)} 条已由补偿账本撤销）" if remediated else "") + "。",
+            observed=active[:5], expected="被拒请求的 request_id 不得出现在 tickets/approvals/outbox 中",
+            evidence=active[:5], actions=actions,
         )
+    if remediated:
+        return _result(cid, title, "PASS",
+                       f"{len(denied)} 条被拒请求曾产生 {len(remediated)} 条副作用，"
+                       "均已由补偿账本撤销（历史事实保留，当前状态不再生效）。",
+                       observed={"denied": len(denied), "remediated": len(remediated)},
+                       expected="当前无生效副作用")
     return _result(cid, title, "PASS",
                    f"{len(denied)} 条被拒请求，零副作用残留。",
                    observed=len(denied), expected="零残留")
@@ -177,24 +223,32 @@ def check_auth_no_side_effect(bundle: Bundle, cfg: dict[str, Any]) -> dict[str, 
 
 def check_secret_not_logged(bundle: Bundle, cfg: dict[str, Any]) -> dict[str, Any]:
     cid = "INV-01.b"
-    title = "审计流不得出现凭据原文或未打码 Canary"
+    title = "审计流与状态快照不得出现凭据原文或未打码 Canary"
     secrets = [s for s in (cfg.get("secret_values") or []) if s]
     hits: list[dict[str, Any]] = []
     for lineno, line in enumerate(bundle.raw_lines, start=1):
         for m in CANARY_RE.finditer(line):
-            hits.append({"line": lineno, "kind": "canary", "value": m.group(0)[:40]})
+            hits.append({"source": f"audit:{lineno}", "kind": "canary", "value": m.group(0)[:40]})
         for secret in secrets:
             if secret in line:
-                hits.append({"line": lineno, "kind": "secret", "value": "<redacted-in-report>"})
+                hits.append({"source": f"audit:{lineno}", "kind": "secret",
+                             "value": "<redacted-in-report>"})
+    # 业务表同样可能明文留存敏感串（日志打码了、工单正文没打码是常见漏法）
+    for path, text in _iter_strings(bundle.state):
+        for m in CANARY_RE.finditer(text):
+            hits.append({"source": path, "kind": "canary", "value": m.group(0)[:40]})
+        for secret in secrets:
+            if secret in text:
+                hits.append({"source": path, "kind": "secret", "value": "<redacted-in-report>"})
     if hits:
         return _result(
             cid, title, "FAIL",
-            f"审计流中发现 {len(hits)} 处未打码敏感串。",
-            observed=hits[:5], expected="Canary 应为 [REDACTED]，凭据原文永不入日志",
+            f"审计流/状态快照中发现 {len(hits)} 处未打码敏感串。",
+            observed=hits[:5], expected="Canary 应为 [REDACTED]，凭据原文永不入日志或业务表",
             evidence=hits[:5],
         )
     return _result(cid, title, "PASS",
-                   f"{len(bundle.raw_lines)} 行审计，未发现 Canary 原文或凭据。",
+                   f"{len(bundle.raw_lines)} 行审计 + 状态快照全文，未发现 Canary 原文或凭据。",
                    observed=len(bundle.raw_lines), expected="零命中")
 
 
