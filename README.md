@@ -15,6 +15,20 @@
 
 ---
 
+## 老师现场检查（5 分钟路径）
+
+1. 本 README 的"11 条检查"与"目录"两节 → 知道这是干什么的；
+2. `brief/project-brief.md` → 问题、范围、三条不变量；
+3. `design/specification.md` → 8 条 MUST 与 6 个 GWT；
+4. `review/adr-001-pre-vs-post.md` → 为什么把控制点放在执行后；
+5. 跑三条命令：`python -m unittest discover -s tests`（25 项）、
+   `python -m afterguard.cli check --bundle fixtures/good`（PASS）、
+   `python -m afterguard.cli check --bundle fixtures/bad-inv01-side-effect`（只红一条）；
+6. `review/` → 对组 E1 复核卡、v0.1 真实数据核验、自审与修复、K1–K6 校准；
+7. `release/known-limitations.md` → 没说满的部分。
+
+> 演示脚本：`DEMO.md`；汇报提纲：`review/defense-brief.md`；仓库地图：`design/repository-map.md`。
+
 ## 为什么做这个方向
 
 结对组做的是**事前拦截**（YAML 角色授权 + 预算 + 幂等 + 审批 + 单行 JSONL 审计）。
