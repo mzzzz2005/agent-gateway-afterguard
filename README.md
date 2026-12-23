@@ -28,6 +28,7 @@
 7. `release/known-limitations.md` → 没说满的部分。
 
 > 演示脚本：`DEMO.md`；汇报提纲：`review/defense-brief.md`；仓库地图：`design/repository-map.md`。
+> **对抗组检查报告**（对隔壁组）：`review/对抗组检查报告.md`；`review/README.md` 说明哪些是对抗材料、哪些是自审。
 
 ## 为什么做这个方向
 
